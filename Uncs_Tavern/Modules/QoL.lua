@@ -6,7 +6,7 @@
 --     sleeping bag while it's still up skips the full wait).
 --   * XP food watch: warns when no "Well Fed" buff that gives bonus experience is up.
 --     Not every Well Fed buff gives XP, so a Well Fed buff counts only if its tooltip
---     mentions experience; the answer is remembered per spell ID (db.xpFood). On
+--     mentions experience; a yes is remembered per spell ID (db.xpFood). On
 --     non-English clients any Well Fed counts.
 -- Small pop-up only (never an always-on indicator), middle of the screen by default,
 -- draggable. Both buffs only matter for XP, so nothing is said at max level.
@@ -68,24 +68,47 @@ local function WellFedName()
     return wellFedName or "Well Fed"
 end
 
--- Does this Well Fed buff give XP? Known IDs, learned IDs, else its tooltip text.
+local function MentionsXP(t)
+    t = t:lower()
+    return t:find("experience", 1, true) ~= nil or t:find("%f[%a]e?xp%f[%A]") ~= nil
+end
+
+-- Does this Well Fed buff give XP? Known IDs, learned IDs, else its tooltip and spell text.
+-- Only "yes" is remembered: the text can be missing while the game still loads it, so a
+-- "no" is read again each time. Returns the answer and the text it was based on.
 local function GivesXP(aura)
     local id = aura.spellId
-    if type(id) ~= "number" or Secret(id) then return false end
-    if XP_FOOD_IDS[id] then return true end
-    local learned = ns.db.xpFood[id]
-    if learned ~= nil then return learned end
-    if not English() then return true end
-    if not (C_TooltipInfo and C_TooltipInfo.GetUnitBuffByAuraInstanceID) then return false end
-    local ok, data = pcall(C_TooltipInfo.GetUnitBuffByAuraInstanceID, "player", aura.auraInstanceID)
-    if not ok or type(data) ~= "table" or type(data.lines) ~= "table" then return false end
-    local xp = false
-    for _, line in ipairs(data.lines) do
-        local t = line.leftText
-        if type(t) == "string" and not Secret(t) and t:lower():find("experience", 1, true) then xp = true break end
+    -- Unreadable: never warn about a buff we can't check.
+    if type(id) ~= "number" or Secret(id) then return true, "unreadable" end
+    if XP_FOOD_IDS[id] or ns.db.xpFood[id] then return true, "known" end
+    if not English() then return true, "not checked in this language" end
+    local texts = {}
+    if C_TooltipInfo and C_TooltipInfo.GetUnitBuffByAuraInstanceID and not Secret(aura.auraInstanceID) then
+        local ok, data = pcall(C_TooltipInfo.GetUnitBuffByAuraInstanceID, "player", aura.auraInstanceID)
+        if ok and type(data) == "table" and type(data.lines) == "table" then
+            for i, line in ipairs(data.lines) do
+                local t = line.leftText
+                -- Not the buff's name (line 1) or the time left.
+                if i > 1 and type(t) == "string" and not Secret(t) and t:find("%a") and not t:find("remaining", 1, true) then
+                    texts[#texts + 1] = t
+                end
+            end
+        end
     end
-    ns.db.xpFood[id] = xp
-    return xp
+    if C_Spell and C_Spell.GetSpellDescription then
+        local ok, t = pcall(C_Spell.GetSpellDescription, id)
+        if ok and type(t) == "string" and not Secret(t) and t:find("%a") then texts[#texts + 1] = t end
+    end
+    for _, t in ipairs(texts) do
+        if MentionsXP(t) then
+            ns.db.xpFood[id] = true
+            return true, t
+        end
+    end
+    if #texts > 0 then return false, texts[1] end
+    -- Not loaded yet: ask for it, and don't warn meanwhile.
+    if C_Spell and C_Spell.RequestLoadSpellData then pcall(C_Spell.RequestLoadSpellData, id) end
+    return true, "text not loaded yet"
 end
 
 -- { rested = aura or nil, food = bool }, or nil when the buffs can't be read now.
@@ -317,16 +340,35 @@ ns:RegisterEvent("PLAYER_UNGHOST", function()
     if pending then local r = pending pending = nil C_Timer.After(2, function() QoL:Check(r) end) end
 end)
 
--- Saved data: db.xpFood = { [spellID] = true|false } only.
+-- Saved data: db.xpFood = { [spellID] = true } only (older versions also saved false, which
+-- could be wrong: dropped).
 ns:RegisterCallback("VALIDATE_DB", function()
     if type(ns.db.xpFood) ~= "table" then ns.db.xpFood = {} return end
     for k, v in pairs(ns.db.xpFood) do
-        if not ns:Int(k, 1) or type(v) ~= "boolean" then ns.db.xpFood[k] = nil end
+        if not ns:Int(k, 1) or v ~= true then ns.db.xpFood[k] = nil end
     end
 end)
 
+-- /tavern qol: how each Well Fed buff on me was judged.
+local function PrintFood()
+    if not (C_UnitAuras and C_UnitAuras.GetAuraDataByIndex) then return end
+    local fed, found = WellFedName(), false
+    for i = 1, 80 do
+        local ok, a = pcall(C_UnitAuras.GetAuraDataByIndex, "player", i, "HELPFUL")
+        if not ok or type(a) ~= "table" or Secret(a.name) then break end
+        if a.name == fed then
+            found = true
+            local xp, why = GivesXP(a)
+            ns:Print(("Well Fed (spell %s): %s (%s)"):format(Secret(a.spellId) and "?" or tostring(a.spellId),
+                xp and "counts as XP food" or "no XP", why))
+        end
+    end
+    if not found then ns:Print("No Well Fed buff found.") end
+end
+
 ns:RegisterCommand("qol", function()
     QoL:Check("command")
+    PrintFood()
     if ns.QoLBag then ns:Print(ns.QoLBag:Status()) end
 end, "check your Well Rested and XP food buffs, and your sleeping bag, now")
 

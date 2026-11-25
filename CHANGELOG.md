@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - The Nearby window hides in dungeons, raids, battlegrounds and arenas, and comes back when you leave. On by default; switch it off in Settings > PvP or the window's right-click menu.
 
+### Fixed
+- Some foods that give bonus experience were taken for ordinary food, so the XP food reminder showed with the buff up.
+
 ## [0.6.1] - 2026-11-23
 
 ### Fixed
