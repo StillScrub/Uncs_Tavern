@@ -260,6 +260,7 @@ local DEFAULTS = {
         nearbyWindow  = true,   -- the movable Nearby window (NearbyWindow.lua)
         nearbyLocked  = false,
         nearbyHideEmpty = false,
+        nearbyHideInstance = true, -- hidden in dungeons, raids, battlegrounds and arenas
         deathCard     = true,   -- "Add to Kill on Sight" under the death popup (DeathKOS.lua)
         kosSuggest    = true,   -- suggest adding a player who keeps killing me
         kosSuggestKills = 2,    --   ...this many kills

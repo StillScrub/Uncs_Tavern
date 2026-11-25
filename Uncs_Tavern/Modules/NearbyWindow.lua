@@ -7,6 +7,7 @@
 --   click = target, double-click = our own skull over their nameplate (PlateMarks),
 --   right-click a row = ignore / forget / KOS (same menu as the PvP tab).
 --   In combat the rows can't be re-targeted, so the list is redrawn after combat.
+--   Hidden in dungeons, raids, battlegrounds and arenas (setting nearbyHideInstance).
 --   Right-click the title = window options. The X hides it (/tavern nearby brings it back).
 -- Updates on ENEMIES_CHANGED, plus a ticker every REFRESH seconds while it shows enemies
 -- (they age out of "nearby" without any game event).
@@ -21,6 +22,9 @@ local frame, rows, ticker = nil, {}, nil
 local function S() return ns.db.settings end
 
 local function Tab() return ns.PvPTab end
+
+-- In a dungeon, raid, battleground or arena, with the window set to hide there.
+local function HiddenHere() return S().nearbyHideInstance and IsInInstance() and true or false end
 
 ---------------------------------------------------------------------------
 -- Position
@@ -59,6 +63,8 @@ local function WindowMenu(owner)
             function() SetAndUpdate("nearbyLocked", not S().nearbyLocked) end)
         root:CreateCheckbox("Hide when nobody is nearby", function() return S().nearbyHideEmpty end,
             function() SetAndUpdate("nearbyHideEmpty", not S().nearbyHideEmpty) end)
+        root:CreateCheckbox("Hide in dungeons, raids and battlegrounds", function() return S().nearbyHideInstance end,
+            function() SetAndUpdate("nearbyHideInstance", not S().nearbyHideInstance) end)
         root:CreateButton("Open the PvP tab", function() if ns.MainFrame then ns.MainFrame:Show("pvp") end end)
         root:CreateButton("Hide this window", function()
             SetAndUpdate("nearbyWindow", false)
@@ -256,7 +262,7 @@ function Update()
         return
     end
     pending = false
-    local want = ns.db and S().nearbyWindow and Enemies:Enabled()
+    local want = ns.db and S().nearbyWindow and Enemies:Enabled() and not HiddenHere()
     if not want then
         StopTicker()
         if frame then frame:Hide() end
@@ -342,10 +348,19 @@ ns.Settings:RegisterToggle({
     disabled = function() return not (S().enemyTracker and S().nearbyWindow) end,
     onChange = function() Update() end,
 })
+ns.Settings:RegisterToggle({
+    category = "pvp", key = "nearbyHideInstance", order = 15, indent = 2,
+    label = "Hide it in dungeons, raids and battlegrounds",
+    description = "It comes back when you leave. Arenas too.",
+    disabled = function() return not (S().enemyTracker and S().nearbyWindow) end,
+    onChange = function() Update() end,
+})
 
 ns:RegisterCommand("nearby", function()
     SetAndUpdate("nearbyWindow", not S().nearbyWindow)
     if S().nearbyWindow and not Enemies:Enabled() then
         ns:Print("Enemy tracking is off: turn on Settings > PvP > Remember enemy players.")
+    elseif S().nearbyWindow and HiddenHere() then
+        ns:Print("The Nearby window is on, but hidden in here. It shows when you leave (Settings > PvP to change).")
     end
 end, "show or hide the Nearby enemies window")

@@ -36,7 +36,7 @@ The guild is detected automatically, so the addon works for any guild. Everythin
 
 **PvP tab**
 - **Nearby:** enemy players in view right now (nameplates, target, mouseover). **Enemies:** everyone you've met, with your kills and deaths against each. Both are local: only you see them. Not tracked in dungeons, battlegrounds or sanctuaries.
-- **Nearby window:** a small movable list of enemies in view. Click a name to target them, double-click for a skull over their nameplate (only you see it), right-click for options.
+- **Nearby window:** a small movable list of enemies in view. Click a name to target them, double-click for a skull over their nameplate (only you see it), right-click for options. Hidden in dungeons, raids and battlegrounds (adjustable).
 - **Kill on Sight:** the guild's shared list. Add an enemy from the Nearby window, the PvP tab, their portrait's right-click menu, the death screen, a key binding or `/tavern kos [reason]`. Entries last 30 days unless renewed (up to 25 per player); only you can change yours.
   - A warning and sound when one is nearby, a skull over their nameplate, a tooltip line, and an offer to add someone who keeps killing you.
   - **Sightings:** when you spot one, guildmates see where; the player who added them gets a bigger alert.

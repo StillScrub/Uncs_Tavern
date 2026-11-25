@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- The Nearby window hides in dungeons, raids, battlegrounds and arenas, and comes back when you leave. On by default; switch it off in Settings > PvP or the window's right-click menu.
+
 ## [0.6.1] - 2026-11-23
 
 ### Fixed
