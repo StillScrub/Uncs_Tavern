@@ -25,9 +25,9 @@ local COLUMNS = {
     { key = "zone",   label = "Zone / Status", width = 115, flex = 3 },
     { key = "rank",   label = "Rank",          width = 85,  flex = 2 },
     { key = "kills",  label = "Kills",         width = 50,  justify = "CENTER", group = "world",
-      tip = "Honorable kills in the open world, lifetime (includes assists). Battleground kills are not counted; hover a member to see them. Members on an Unc's Tavern version older than 0.4.2 show all their honorable kills. PvP numbers are self-reported by each player's addon." },
+      tip = "Honorable kills, lifetime, as the game counts them: open world and battlegrounds (includes assists). Hover a member for the split. PvP numbers are self-reported by each player's addon." },
     { key = "deaths", label = "Deaths",        width = 50,  justify = "CENTER", group = "world",
-      tip = "Deaths to players. Lifetime when the game tracks it; otherwise deaths tracked since installing Unc's Tavern. Includes battleground deaths (the game has no open-world-only count)." },
+      tip = "Deaths to players, open world and battlegrounds. Lifetime when the game tracks it; otherwise deaths tracked since installing Unc's Tavern. For open-world only, see the weekly leaderboard in the PvP tab." },
     { key = "kd",     label = "K/D",           width = 46,  justify = "CENTER", group = "world",
       tip = "Kills / Deaths (deaths count as at least 1)." },
     { key = "dk",     label = "Dishon.",       width = 54,  justify = "CENTER", group = "world",
@@ -40,7 +40,7 @@ local COLUMNS = {
 }
 -- Labels drawn above a run of columns (a second header row).
 local GROUPS = {
-    { key = "world", label = "Open World PvP" },
+    { key = "world", label = "PvP" },
     { key = "duels", label = "Duels" },
 }
 -- Zone and Rank grow with the window; the rest stay sized to their content.

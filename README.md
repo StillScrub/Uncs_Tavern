@@ -28,9 +28,9 @@ The guild is detected automatically, so the addon works for any guild. Everythin
 - Hover a member to see their level, class, rank and public note.
 - Footer: "X of Y online · Z using Unc's Tavern".
 - **PvP stats** (self-reported) for members running the addon, under two headings:
-  - **Open World PvP:** Kills (lifetime honorable kills outside battlegrounds), Deaths (deaths to players), K/D, and Dishon. (dishonorable kills: players too low level to give honor; not part of K/D).
+  - **PvP:** Kills (lifetime honorable kills, battlegrounds included), Deaths (deaths to players, battlegrounds included), K/D, and Dishon. (dishonorable kills: players too low level to give honor; not part of K/D).
   - **Duels:** Won and Lost, each sortable.
-  - Hover a member for battleground kills, killing blows, dishonorable deaths and who has killed them most.
+  - Hover a member for open-world and battleground kills, killing blows, dishonorable deaths and who has killed them most.
 - **Helped** (on hover): how many times a member has delivered wishlist items to a guildmate, as confirmed by the person who received them.
 - **Sync** button to ask everyone running the addon to check in again.
 

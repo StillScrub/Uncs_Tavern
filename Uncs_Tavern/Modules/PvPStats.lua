@@ -485,18 +485,19 @@ ns:RegisterCallback("VALIDATE_DB", function()
     end
 end)
 
--- Returns kills (world honorable kills; all honorable kills for members on a version
--- older than 0.4.2), deaths, dishonorableKills, duelsWon, duelsLost (nil = unknown).
+-- Returns kills (all honorable kills, lifetime, battlegrounds included), deaths (all
+-- deaths to players), dishonorableKills, duelsWon, duelsLost (nil = unknown).
+-- (The weekly leaderboard is the open-world-only view.)
 function PvP:Get(fullName)
     local name = Short(fullName)
     if IsMe(name) then
         local deaths = self:Deaths()
         local dw, dl = self:Duels()
-        return self:WorldKills(), deaths, Mine().dishonorableKills or 0, dw, dl
+        return self:HonorableKills(), deaths, Mine().dishonorableKills or 0, dw, dl
     end
     local store = GuildStore()
     local s = store and store[name]
-    if s then return s.whk or s.hk, s.deaths, s.dk or s.nhk, s.dw, s.dl end
+    if s then return s.hk, s.deaths, s.dk or s.nhk, s.dw, s.dl end
 end
 
 -- Extra tooltip lines for a roster row.
@@ -526,10 +527,11 @@ function PvP:AddTooltip(tooltip, fullName)
             0.8, 0.8, 0.8, 1, 1, 1)
     end
     if whk then
-        Line("World honorable kills", whk, "lifetime")
-        Line("Battleground honorable kills", bghk, "lifetime")
+        Line("Honorable kills", hk, "lifetime, all")
+        Line("  in the open world", whk, "lifetime")
+        Line("  in battlegrounds", bghk, "lifetime")
     else
-        Line("Honorable kills", hk, "lifetime, all (older version)")
+        Line("Honorable kills", hk, "lifetime, all")
     end
     Line("Dishonorable kills", dk, "since install")
     Line("Killing blows on players", kb, "since install")
@@ -574,9 +576,9 @@ ns:RegisterCommand("pvpdebug", function()
     local out = function(s) DEFAULT_CHAT_FRAME:AddMessage("  " .. s) end
     ns:Print("PvP debug:")
     out(("Lifetime HK: GetPVPLifetimeStats=%s, statistic %d=%s -> shown %d"):format(
-        tostring(LifetimeAPI()), STAT_HK, tostring(StatNumber(STAT_HK)), PvP:HonorableKills()))
+        tostring(LifetimeAPI()), STAT_HK, tostring(StatNumber(STAT_HK)), PvP:HonorableKills()) .. " (Kills column)")
     local dw, dl = PvP:Duels()
-    out(("World HK: statistic %d=%s, battleground HK: statistic %d=%s -> Kills column %d; duels %d/%d"):format(
+    out(("World HK: statistic %d=%s, battleground HK: statistic %d=%s -> world %d; duels %d/%d"):format(
         STAT_WORLD_HK, tostring(StatNumber(STAT_WORLD_HK)), STAT_BG_HK, tostring(StatNumber(STAT_BG_HK)),
         PvP:WorldKills(), dw, dl))
     local okS, sHK, sHonor = pcall(GetPVPSessionStats or function() end)

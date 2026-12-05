@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The guild tab's PvP columns (Kills, Deaths, K/D) now show the game's totals, battlegrounds included, so Kills and Deaths count the same fights. The header reads **PvP** instead of Open World PvP; hover a member for open-world and battleground kills. The weekly leaderboard stays open world only.
+
 ## [0.6.2] - 2026-11-29
 
 ### Added

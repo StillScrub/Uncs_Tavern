@@ -28,11 +28,12 @@ A guild hub addon for any guild on World of Warcraft: Forever. The guild is read
 - **Kills** = honorable kills, lifetime (includes assists): the higher of GetPVPLifetimeStats and statistic 588, read on PLAYER_PVP_KILLS_CHANGED.
 - **Killing blows on players** (since install): PARTY_KILL by me or my pet on a player GUID.
 - **Dishonorable kills** (since install): a killing blow on a player with no honor signal (PLAYER_PVP_KILLS_CHANGED / CHAT_MSG_COMBAT_HONOR_GAIN) within 1.5 s, i.e. the victim was too low level to give honor. Assists without honor can't be seen. Own roster column, not part of K/D.
-- **Deaths** = deaths to players: statistic 1501 (lifetime) when the game fills it, otherwise counted since install. On PLAYER_DEAD, wait 4 s (ignores Feign Death), then read the death recap: killing blow from a player or player's pet = PvP death; mobs, environment and duel deaths are ignored.
+- **Deaths** = deaths to players, battlegrounds included: statistic 1501 (lifetime) when the game fills it, otherwise counted since install. On PLAYER_DEAD, wait 4 s (ignores Feign Death), then read the death recap: killing blow from a player or player's pet = PvP death; mobs, environment and duel deaths are ignored.
 - **Dishonorable deaths** (since install): a PvP death where I was grey to the killer (classic grey-level rule; skull = always). The recap has no levels, so at PLAYER_DEAD the levels of visible enemy players (target, focus, mouseover, nameplates) are noted and matched to the killer's GUID. Unknown level = not counted.
 - **K/D** = Kills / max(Deaths, 1).
 - **Killers:** deaths per killer are saved; "Most killed by" is shared and shown in the roster tooltip.
-- Roster tooltip: honorable kills, dishonorable kills, killing blows, deaths, dishonorable deaths, most killed by.
+- The roster's **PvP** columns show these totals (Kills = all honorable kills, battlegrounds included); the open-world-only view is the weekly leaderboard.
+- Roster tooltip: honorable kills (all, open world, battlegrounds), dishonorable kills, killing blows, deaths, dishonorable deaths, most killed by.
 - `/tavern pvpdebug` prints every source value and the last kill/death signal for in-game checks.
 
 ## 3. Wishlist tab
