@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-06
+
 ### Changed
 - The guild tab's PvP columns (Kills, Deaths, K/D) now show the game's totals, battlegrounds included, so Kills and Deaths count the same fights. The header reads **PvP** instead of Open World PvP; hover a member for open-world and battleground kills. The weekly leaderboard stays open world only.
 
@@ -177,7 +179,8 @@ First release.
 - Wishlist uses drag only: shift-click opened the bag's split-stack box, which grabbed keyboard input.
 - Level-up posts now go through: WoW: Forever blocks addon chat that isn't triggered by a click.
 
-[Unreleased]: https://github.com/StillScrub/Uncs_Tavern/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/StillScrub/Uncs_Tavern/compare/v0.6.3...HEAD
+[0.6.3]: https://github.com/StillScrub/Uncs_Tavern/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/StillScrub/Uncs_Tavern/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/StillScrub/Uncs_Tavern/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/StillScrub/Uncs_Tavern/compare/v0.5.0...v0.6.0
